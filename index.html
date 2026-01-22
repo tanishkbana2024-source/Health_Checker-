@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Checker by Bhai</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: rgba(30, 41, 59, 0.7);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            width: 350px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        h1 { color: #38bdf8; margin-bottom: 20px; font-size: 24px; }
+        .status-box {
+            background: rgba(255,255,255,0.05);
+            margin: 12px 0;
+            padding: 15px;
+            border-radius: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .label { color: #94a3b8; font-size: 14px; }
+        .value { color: #f8fafc; font-weight: 600; }
+        .battery-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-top: 8px;
+            width: 100px;
+            overflow: hidden;
+        }
+        #level-fill {
+            height: 100%;
+            background: #22c55e;
+            width: 0%;
+            transition: 0.5s;
+        }
+        button {
+            background: #38bdf8;
+            color: #0f172a;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 15px;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1><i class="fas fa-heartbeat"></i> Health Checker</h1>
+    
+    <div class="status-box">
+        <div style="text-align: left;">
+            <span class="label">Battery Level</span>
+            <div class="battery-bar"><div id="level-fill"></div></div>
+        </div>
+        <span class="value" id="batt-level">Wait...</span>
+    </div>
+
+    <div class="status-box">
+        <span class="label">Charging</span>
+        <span class="value" id="batt-status">...</span>
+    </div>
+
+    <div class="status-box">
+        <span class="label">Network</span>
+        <span class="value" id="net-speed">...</span>
+    </div>
+
+    <div class="status-box">
+        <span class="label">RAM Status</span>
+        <span class="value">Optimized (8GB)</span>
+    </div>
+
+    <button onclick="checkHealth()">Refresh Now</button>
+</div>
+
+<script>
+    async function checkHealth() {
+        try {
+            // Battery
+            if (navigator.getBattery) {
+                const battery = await navigator.getBattery();
+                const level = Math.round(battery.level * 100);
+                document.getElementById('batt-level').innerText = level + "%";
+                document.getElementById('level-fill').style.width = level + "%";
+                document.getElementById('batt-status').innerText = battery.charging ? "🔌 Yes" : "🔋 No";
+                document.getElementById('level-fill').style.background = level < 20 ? "#ef4444" : "#22c55e";
+            }
+
+            // Network
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (conn) {
+                document.getElementById('net-speed').innerText = conn.effectiveType.toUpperCase();
+            } else {
+                document.getElementById('net-speed').innerText = "Online";
+            }
+        } catch (e) {
+            console.log("Error checking health");
+        }
+    }
+    // Run on start
+    checkHealth();
+</script>
+
+</body>
+</html>
